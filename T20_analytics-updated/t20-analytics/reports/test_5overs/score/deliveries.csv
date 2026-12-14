@@ -1,0 +1,28 @@
+delivery_idx,innings,overs_after,start,end,duration,window_start,change_time,runs_added,wkts_added,legal_balls_added,balls_after,runs_after,wkts_after,n_candidates,jump_size,flags,notes,cs_ball,cs_batter,cs_bowler,cs_runs,cs_wicket,cs_extra,cs_match
+1,2,1.4,35.28,39.6,4.32,5.52,39.6,0,0,1,10,7,0,1,1,,,1.4,KL Rahul,Naseem Shah,0,,,True
+2,2,1.5,71.52,75.13,3.61,50.16,83.28,0,1,1,11,7,1,1,1,,,1.5,KL Rahul,Naseem Shah,0,bowled,,True
+3,2,2.0,160.56,162.25,1.69,158.88,165.12,0,0,1,12,7,1,1,1,,,1.6,V Kohli,Naseem Shah,0,,,True
+4,2,2.1,165.12,202.08,36.96,165.12,202.08,0,0,2,13,7,1,1,2,score_jumped_more_than_one_ball;no_pitch_view_found_using_window,,2.1,RG Sharma,Shaheen Shah Afridi,0,,,True
+5,2,2.2,181.2,186.49,5.29,165.12,202.08,0,0,2,14,7,1,1,2,score_jumped_more_than_one_ball,,2.2,RG Sharma,Shaheen Shah Afridi,1,,,True
+6,2,2.3,292.32,294.25,1.93,274.32,296.64,0,0,1,15,8,1,1,1,,,2.3,V Kohli,Shaheen Shah Afridi,0,,,True
+7,2,2.4,327.12,329.05,1.93,296.64,332.64,2,0,1,16,10,1,1,1,,merged_2_score_updates,2.4,V Kohli,Shaheen Shah Afridi,2,,,True
+8,2,2.5,366.72,369.37,2.65,336.24,372.0,0,0,1,17,10,1,2,1,,,2.5,V Kohli,Shaheen Shah Afridi,0,,,True
+9,2,3.0,403.68,406.33,2.65,402.48,410.16,0,0,1,18,10,1,1,1,,,2.6,V Kohli,Shaheen Shah Afridi,0,,,True
+10,2,3.1,488.64,491.05,2.41,410.16,493.44,0,0,1,19,10,1,1,1,,,3.1,RG Sharma,Haris Rauf,0,,,True
+11,2,3.2,524.88,527.05,2.17,493.44,538.56,0,1,1,20,10,2,2,1,,,3.2,RG Sharma,Haris Rauf,0,caught,,True
+12,2,3.3,665.28,669.85,4.57,665.28,673.44,4,0,1,21,14,2,1,1,,,3.3,SA Yadav,Haris Rauf,4,,,True
+13,2,3.4,707.52,708.97,1.45,673.44,713.76,3,0,1,22,17,2,1,1,,merged_3_score_updates,3.4,SA Yadav,Haris Rauf,3,,,True
+14,2,3.5,751.44,756.25,4.81,720.96,756.72,0,0,1,23,17,2,1,1,,,3.5,V Kohli,Haris Rauf,0,,,True
+15,2,4.0,788.4,789.85,1.45,756.72,796.56,0,0,1,24,17,2,1,1,,,3.6,V Kohli,Haris Rauf,0,,,True
+16,2,4.1,856.8,859.21,2.41,854.88,866.16,0,0,1,25,17,2,1,1,,,4.1,SA Yadav,Naseem Shah,0,,,True
+17,2,4.2,893.04,895.21,2.17,866.16,898.8,0,0,1,26,17,2,1,1,,,4.2,SA Yadav,Naseem Shah,0,,,True
+18,2,4.3,928.8,930.49,1.69,898.8,934.08,3,0,1,27,20,2,2,1,,merged_2_score_updates,4.3,SA Yadav,Naseem Shah,3,,,True
+19,2,4.4,978.72,983.05,4.33,965.76,986.16,1,0,1,28,21,2,1,1,,,4.4,V Kohli,Naseem Shah,1,,,True
+20,2,4.5,1020.96,1024.33,3.37,1017.12,1026.48,0,0,1,29,21,2,1,1,,,4.5,SA Yadav,Naseem Shah,0,,,True
+21,2,5.0,1058.4,1060.57,2.17,1026.48,1063.92,1,0,1,30,22,2,1,1,,,4.6,SA Yadav,Naseem Shah,1,,,True
+22,2,5.1,1120.08,1122.01,1.93,1120.32,1123.44,0,0,1,31,22,2,1,1,,,5.1,SA Yadav,Haris Rauf,0,,,True
+23,2,5.2,1155.36,1157.05,1.69,1154.16,1163.52,4,0,1,32,26,2,1,1,,,5.2,SA Yadav,Haris Rauf,4,,,True
+24,2,5.3,1200.72,1202.41,1.69,1163.52,1206.24,0,1,1,33,26,3,2,1,,merged_2_score_updates,5.3,SA Yadav,Haris Rauf,0,caught,,True
+25,2,5.4,1305.36,1307.53,2.17,1249.68,1310.64,2,0,1,34,28,3,1,1,,merged_2_score_updates,5.4,AR Patel,Haris Rauf,2,,,True
+26,2,5.5,1347.6,1352.17,4.57,1313.76,1352.64,1,0,1,35,29,3,2,1,,,5.5,AR Patel,Haris Rauf,1,,legbyes,True
+27,2,6.0,1392.24,1393.45,1.21,1352.64,1397.28,2,0,1,36,31,3,1,1,,merged_2_score_updates,5.6,V Kohli,Haris Rauf,2,,,True
