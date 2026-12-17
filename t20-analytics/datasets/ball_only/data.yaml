@@ -1,0 +1,6 @@
+path: /content/T20-analytics/t20-analytics/datasets/ball_only
+names:
+  0: ball
+train: train/images
+val: val/images
+test: test/images
