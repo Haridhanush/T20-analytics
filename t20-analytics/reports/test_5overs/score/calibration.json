@@ -1,0 +1,51 @@
+{
+  "min_inliers": 25,
+  "ends": [
+    {
+      "name": "B",
+      "image": "/content/T20-analytics/t20-analytics/reports/test_5overs/score/keyframes/del_007_ov2_2-4.jpg",
+      "over": 2,
+      "points": [
+        [
+          342.0,
+          152.0
+        ],
+        [
+          492.0,
+          152.0
+        ],
+        [
+          508.0,
+          316.0
+        ],
+        [
+          328.0,
+          314.0
+        ]
+      ]
+    },
+    {
+      "name": "A",
+      "image": "/content/T20-analytics/t20-analytics/reports/test_5overs/score/keyframes/del_011_ov3_3-2.jpg",
+      "over": 3,
+      "points": [
+        [
+          380.0,
+          171.0
+        ],
+        [
+          468.0,
+          170.0
+        ],
+        [
+          477.0,
+          300.0
+        ],
+        [
+          371.0,
+          301.0
+        ]
+      ]
+    }
+  ]
+}
