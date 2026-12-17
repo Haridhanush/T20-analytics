@@ -151,20 +151,39 @@ def _features(gray, mask):
     return _ORB.detectAndCompute(gray, mask)
 
 
-def _mask(shape, rows=(0.12, 0.84)):
-    m = np.zeros(shape[:2], np.uint8)
-    m[int(shape[0] * rows[0]):int(shape[0] * rows[1]), :] = 255   # skip logos + score bar
+def _mask(shape, boxes=None, rows=(0.12, 0.84), logo_w=0.16, logo_h=0.25, pad=10):
+    """Where to look for features: the picture, without the parts that do not move
+    with the camera: the score bar, the corner logos, and people (they move between
+    frames)."""
+    h, w = shape[:2]
+    m = np.zeros((h, w), np.uint8)
+    m[int(h * rows[0]):int(h * rows[1]), :] = 255
+    m[:int(h * logo_h), :int(w * logo_w)] = 0
+    m[:int(h * logo_h), int(w * (1 - logo_w)):] = 0
+    if boxes is not None:
+        for b in boxes:
+            x0, y0, x1, y1 = (int(v) for v in b[:4])
+            m[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad] = 0
     return m
 
 
-def align(frame: np.ndarray, ref: np.ndarray) -> tuple[np.ndarray | None, int]:
-    """Homography mapping `frame` pixels onto `ref` pixels, and the inlier count."""
+def align(frame: np.ndarray, ref: np.ndarray, frame_boxes=None, ref_boxes=None,
+          model: str = "similarity") -> tuple[np.ndarray | None, int]:
+    """Transform mapping `frame` pixels onto `ref` pixels, and the inlier count.
+
+    model="similarity" (default): zoom + shift + small rotation, which is how the
+    pitch camera moves between deliveries from the same end. It cannot twist the
+    picture, so noisy matches give a slightly-off result instead of a wild one.
+    model="homography": full perspective (8 degrees of freedom)."""
     g1 = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     g2 = cv2.cvtColor(ref, cv2.COLOR_BGR2GRAY)
+    sx, sy = g2.shape[1] / g1.shape[1], g2.shape[0] / g1.shape[0]
     if g1.shape != g2.shape:
         g1 = cv2.resize(g1, (g2.shape[1], g2.shape[0]))
-    k1, d1 = _features(g1, _mask(g1.shape))
-    k2, d2 = _features(g2, _mask(g2.shape))
+        if frame_boxes is not None and len(frame_boxes):
+            frame_boxes = np.asarray(frame_boxes, np.float32)[:, :4] * np.float32([sx, sy, sx, sy])
+    k1, d1 = _features(g1, _mask(g1.shape, frame_boxes))
+    k2, d2 = _features(g2, _mask(g2.shape, ref_boxes))
     if d1 is None or d2 is None or len(k1) < 10 or len(k2) < 10:
         return None, 0
     matches = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(d1, d2, k=2)
@@ -173,12 +192,19 @@ def align(frame: np.ndarray, ref: np.ndarray) -> tuple[np.ndarray | None, int]:
         return None, len(good)
     src = np.float32([k1[m.queryIdx].pt for m in good])
     dst = np.float32([k2[m.trainIdx].pt for m in good])
-    Hfr, inl = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
-    if Hfr is None:
-        return None, 0
-    if frame.shape[:2] != ref.shape[:2]:          # account for the resize above
-        S = np.diag([g2.shape[1] / frame.shape[1], g2.shape[0] / frame.shape[0], 1.0])
-        Hfr = Hfr @ S
+    if model == "similarity":
+        A, inl = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC,
+                                             ransacReprojThreshold=3.0, maxIters=5000,
+                                             confidence=0.995)
+        if A is None:
+            return None, 0
+        Hfr = np.vstack([A, [0, 0, 1]])
+    else:
+        Hfr, inl = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
+        if Hfr is None:
+            return None, 0
+    if (sx, sy) != (1.0, 1.0):                    # account for the resize above
+        Hfr = Hfr @ np.diag([sx, sy, 1.0])
     return Hfr, int(inl.sum())
 
 
@@ -194,6 +220,7 @@ class EndCalibration:
         if self.ref is None:
             raise FileNotFoundError(self.image)
         self.H = homography_from_points(self.points)
+        self.ref_boxes = None          # people in the calibration frame (filled lazily)
 
 
 class PitchCalibration:
@@ -221,7 +248,8 @@ class PitchCalibration:
         same = [e for e in self.ends if e.over is not None and e.over % 2 == over % 2]
         return same or [e for e in self.ends if e.over is None] or self.ends
 
-    def estimate(self, frame: np.ndarray, over: int | None = None):
+    def estimate(self, frame: np.ndarray, over: int | None = None, boxes=None,
+                 detector=None, model: str = "similarity"):
         """Returns (H image->pitch metres, end name, inliers, reason); H is None when
         no calibration lines up plausibly with this frame."""
         best, reason = (None, None, 0), "no match"
@@ -229,7 +257,9 @@ class PitchCalibration:
         other_end = over is not None and not any(
             e.over is not None and e.over % 2 == over % 2 for e in self.ends)
         for e in candidates:
-            Hfr, n = align(frame, e.ref)
+            if detector is not None and e.ref_boxes is None:
+                e.ref_boxes = detector.detect(e.ref)
+            Hfr, n = align(frame, e.ref, boxes, e.ref_boxes, model)
             if Hfr is None or n < self.min_inliers or n <= best[2]:
                 continue
             H = e.H @ Hfr

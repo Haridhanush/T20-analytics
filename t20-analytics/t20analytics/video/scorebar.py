@@ -114,23 +114,33 @@ class State:
 
 
 def clean_timeline(readings: list[Reading], confirm: int = 2,
-                   max_ball_jump: int = 3, max_run_jump: int = 13) -> list[State]:
+                   max_ball_jump: int = 3, max_run_jump: int = 13,
+                   retract_reads: int = 3, retract_secs: float = 6.0) -> list[State]:
     """Turn noisy OCR readings into a sequence of confirmed score states.
 
     A new state is accepted only when it (a) moves forward consistently from the
     current state (balls, runs, wickets never decrease; jumps are small) and
     (b) is read `confirm` times in a row among the valid readings. A large drop in
     balls + runs together is treated as the start of a new innings.
+
+    Retraction: a still score bar gives the same misread every time it is re-read
+    (e.g. '2.0' read as '2.2'), so confirmation alone cannot catch it. If, after a
+    state was accepted, a slightly *earlier* state (between the previous state and
+    the current one) is read consistently (`retract_reads` times over at least
+    `retract_secs`), the current state was a misread: it is dropped and replaced.
     """
     states: list[State] = []
     pending: tuple | None = None
     pending_n, pending_t = 0, 0.0
+    back: tuple | None = None
+    back_n, back_t = 0, 0.0
 
     for r in readings:
         if not r.valid:
             continue
         innings = 2 if r.target else 1
         cur = states[-1] if states else None
+        prev = states[-2] if len(states) >= 2 else None
         choice = None
         for b in r.ball_candidates:
             if cur is None:
@@ -146,8 +156,28 @@ def clean_timeline(readings: list[Reading], confirm: int = 2,
                 choice = b
                 break
         if choice is None:
+            # behind the current state but not behind the previous one: maybe the
+            # current state was a misread
+            if cur is not None and prev is not None and innings == cur.innings:
+                for b in r.ball_candidates:
+                    key = (b, r.runs, r.wkts, innings)
+                    if (prev.balls <= b <= cur.balls and prev.runs <= r.runs <= cur.runs
+                            and prev.wkts <= r.wkts <= cur.wkts
+                            and key != (cur.balls, cur.runs, cur.wkts, cur.innings)):
+                        if key == back:
+                            back_n += 1
+                        else:
+                            back, back_n, back_t = key, 1, r.t
+                        if back_n >= retract_reads and r.t - back_t >= retract_secs:
+                            states.pop()
+                            if key != (prev.balls, prev.runs, prev.wkts, prev.innings):
+                                states.append(State(back_t, *key))
+                            back, back_n = None, 0
+                            pending, pending_n = None, 0
+                        break
             continue
         key = (choice, r.runs, r.wkts, innings)
+        back, back_n = None, 0
         if cur is not None and key == (cur.balls, cur.runs, cur.wkts, cur.innings):
             pending, pending_n = None, 0
             continue

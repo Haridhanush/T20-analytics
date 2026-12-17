@@ -65,6 +65,8 @@ def main():
     ap.add_argument("--keyframes", required=True)
     ap.add_argument("--calib", required=True)
     ap.add_argument("--yolo", default="yolo11n.pt")
+    ap.add_argument("--model", choices=["similarity", "homography"], default="similarity",
+                    help="how frames are lined up with the calibration frame")
     args = ap.parse_args()
 
     cal = PitchCalibration.load(args.calib)
@@ -77,7 +79,8 @@ def main():
         idx = int(p.stem.split("_")[1])
         m = re.search(r"_ov(\d+)_", p.name)
         over = int(m.group(1)) if m else None
-        H, end, n, why = cal.estimate(frame, over)
+        boxes = det.detect(frame)
+        H, end, n, why = cal.estimate(frame, over, boxes=boxes, detector=det, model=args.model)
         maps.append({"delivery_idx": idx, "over": over, "frame": p.name, "end": end, "inliers": n,
                      "ok": H is not None, "reason": why,
                      "edge_score": round(edge_alignment(frame, H), 2) if H is not None else None})
@@ -87,7 +90,6 @@ def main():
             overlays.append(ov)
             continue
         ov = draw_pitch_overlay(frame, H)
-        boxes = det.detect(frame)
         if len(boxes):
             feet = np.c_[(boxes[:, 0] + boxes[:, 2]) / 2, boxes[:, 3]]
             for (fx, fy), (xm, ym) in zip(feet, to_pitch(H, feet)):
