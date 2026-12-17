@@ -1,0 +1,28 @@
+delivery_idx,overs_after,cs_ball,cs_bowler,cs_batter,cs_runs,cs_wicket,track_points,status
+1,1.4,1.4,Naseem Shah,KL Rahul,0,,0.0,no ball track
+2,1.5,1.5,Naseem Shah,KL Rahul,0,bowled,0.0,no ball track
+3,2.0,1.6,Naseem Shah,V Kohli,0,,0.0,no ball track
+4,2.1,2.1,Shaheen Shah Afridi,RG Sharma,0,,10.0,no bounce found
+5,2.2,2.2,Shaheen Shah Afridi,RG Sharma,1,,,no pitch match (no match)
+6,2.3,2.3,Shaheen Shah Afridi,V Kohli,0,,0.0,no ball track
+7,2.4,2.4,Shaheen Shah Afridi,V Kohli,2,,0.0,no ball track
+8,2.5,2.5,Shaheen Shah Afridi,V Kohli,0,,28.0,no bounce found
+9,3.0,2.6,Shaheen Shah Afridi,V Kohli,0,,0.0,no ball track
+10,3.1,3.1,Haris Rauf,RG Sharma,0,,0.0,no ball track
+11,3.2,3.2,Haris Rauf,RG Sharma,0,caught,0.0,no ball track
+12,3.3,3.3,Haris Rauf,SA Yadav,4,,0.0,no ball track
+13,3.4,3.4,Haris Rauf,SA Yadav,3,,0.0,no ball track
+14,3.5,3.5,Haris Rauf,V Kohli,0,,0.0,no ball track
+15,4.0,3.6,Haris Rauf,V Kohli,0,,0.0,no ball track
+16,4.1,4.1,Naseem Shah,SA Yadav,0,,22.0,no bounce found
+17,4.2,4.2,Naseem Shah,SA Yadav,0,,0.0,no ball track
+18,4.3,4.3,Naseem Shah,SA Yadav,3,,0.0,no ball track
+19,4.4,4.4,Naseem Shah,V Kohli,1,,0.0,no ball track
+20,4.5,4.5,Naseem Shah,SA Yadav,0,,0.0,no ball track
+21,5.0,4.6,Naseem Shah,SA Yadav,1,,0.0,no ball track
+22,5.1,5.1,Haris Rauf,SA Yadav,0,,0.0,no ball track
+23,5.2,5.2,Haris Rauf,SA Yadav,4,,0.0,no ball track
+24,5.3,5.3,Haris Rauf,SA Yadav,0,caught,,no pitch match (no match)
+25,5.4,5.4,Haris Rauf,AR Patel,2,,0.0,no ball track
+26,5.5,5.5,Haris Rauf,AR Patel,1,,0.0,no ball track
+27,6.0,5.6,Haris Rauf,V Kohli,2,,0.0,no ball track
